@@ -1,0 +1,24 @@
+# Supply-chain baseline: https://github.com/cteic/foundry/blob/dev/docs/install-policy.md
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@cteic/*'
+minimumReleaseAgeStrict: true
+strictDepBuilds: true
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # published 2024-12-18, older line without provenance (4.x, superseded by 5.x)
+  - 'chokidar@4.0.3'
+  # published 2024-11-13, older line without provenance (6.x, superseded by 7.x)
+  - 'undici-types@6.21.0'
+blockExoticSubdeps: true
+engineStrict: true
+# pnpm 12 otherwise writes a second YAML document into pnpm-lock.yaml,
+# which GitHub's dependency graph and Dependabot read as zero dependencies.
+pmOnFail: ignore
+allowBuilds:
+  # postinstall checks and links the platform esbuild binary
+  esbuild: true
+  # install checks the prebuilt libvips binary, or builds from source if missing
+  sharp: true
+  # postinstall checks and links the platform workerd binary used by wrangler
+  workerd: true
