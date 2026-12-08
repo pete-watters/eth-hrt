@@ -129,3 +129,7 @@ panda.config.ts     Panda + Leather preset
 - **Multi-chain** — Stacks, Bitcoin, Solana. Each is a separate decoder adapter (different RPC + data model), so it belongs in the larger product rather than this single-chain case study.
 - **ENS resolution** for `from` / `to` addresses.
 - **More protocols** — liquidity add/remove, staking, lending (Aave/Compound) heuristics.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
