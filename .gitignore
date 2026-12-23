@@ -9,3 +9,4 @@ styled-system/
 .open-next/
 .wrangler/
 cloudflare-env.d.ts
+*.tsbuildinfo
