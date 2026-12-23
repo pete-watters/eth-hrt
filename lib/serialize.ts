@@ -6,8 +6,11 @@ export type Json =
   | { [k: string]: Json }
   | Json[];
 
-export function toJSON<T>(value: T): Json {
-  return JSON.parse(
-    JSON.stringify(value, (_k, v) => (typeof v === "bigint" ? v.toString() : v)),
-  ) as Json;
+function replaceBigInt(_key: string, value: unknown): unknown {
+  return typeof value === "bigint" ? value.toString() : value;
+}
+
+export function toJSON(value: unknown): Json {
+  const parsed: Json = JSON.parse(JSON.stringify(value, replaceBigInt));
+  return parsed;
 }

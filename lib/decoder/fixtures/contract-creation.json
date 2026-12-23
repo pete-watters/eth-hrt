@@ -1,0 +1,32 @@
+{
+  "label": "Contract creation",
+  "hash": "0xf9c41380331c73f8766ba0afa64f940c95e72a96c25922943275300183e3e14f",
+  "from": "0xf24c980a8c8037e1f87ac1ab5db59850080b958a",
+  "to": null,
+  "value": "0",
+  "status": "success",
+  "blockNumber": "16790143",
+  "blockTimestamp": "1678358735",
+  "gasUsed": "253020",
+  "effectiveGasPrice": "23653403999",
+  "logsTotal": 2,
+  "logs": [
+    {
+      "address": "0xfa44fe560e9744a47544a29366aa4f106969bd6e",
+      "topics": [
+        "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0x000000000000000000000000f24c980a8c8037e1f87ac1ab5db59850080b958a"
+      ],
+      "data": "0x"
+    },
+    {
+      "address": "0xfa44fe560e9744a47544a29366aa4f106969bd6e",
+      "topics": [
+        "0x7f26b83ff96e1f2b6a682f133852f6798a09c465da95921460cefb3847402498"
+      ],
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    }
+  ],
+  "tokens": []
+}
