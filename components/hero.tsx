@@ -5,9 +5,10 @@ import { css } from "@/styled-system/css";
 import { flex, stack } from "@/styled-system/patterns";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { TxResult, type SerializedDecodedTx } from "./tx-result";
+import { TxResult } from "./tx-result";
 import { SampleTable } from "./sample-table";
 import { decodeAction } from "@/app/actions";
+import { isSerializedDecodedTx, type SerializedDecodedTx } from "@/lib/serialized-tx";
 
 export function Hero() {
   const [value, setValue] = useState("");
@@ -19,8 +20,11 @@ export function Hero() {
     setError(null);
     startTransition(async () => {
       const res = await decodeAction(input);
-      if (res.ok) {
-        setResult(res.data as unknown as SerializedDecodedTx);
+      if (res.ok && isSerializedDecodedTx(res.data)) {
+        setResult(res.data);
+      } else if (res.ok) {
+        setError("The decoder returned a result this page could not read.");
+        setResult(null);
       } else {
         setError(res.error);
         setResult(null);
@@ -44,7 +48,7 @@ export function Hero() {
           <span className={titleAccent}>Read it like English.</span>
         </h1>
         <p className={subStyle}>
-          ERC20 transfers, Uniswap swaps, NFT mints, Safe confirmations — all decoded from a public
+          ERC20 transfers, Uniswap swaps, NFT mints, Safe confirmations: all decoded from a public
           RPC. No accounts, no API keys.
         </p>
 

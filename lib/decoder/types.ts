@@ -9,6 +9,7 @@ export type TxKind =
   | "erc721-transfer"
   | "uniswap-v2-swap"
   | "uniswap-v3-swap"
+  | "unverified-swap"
   | "safe-confirmation"
   | "safe-execution"
   | "contract-creation"
@@ -20,6 +21,9 @@ export interface TokenInfo {
   name?: string;
   symbol?: string;
   decimals?: number;
+  // True only when the address is on the built-in list in known-tokens.ts.
+  // Any other symbol is the token contract's own claim.
+  verified?: boolean;
 }
 
 export interface DecodedTransfer {
@@ -33,6 +37,9 @@ export interface DecodedTransfer {
 export interface DecodedSwap {
   pool: `0x${string}`;
   protocol: "Uniswap V2" | "Uniswap V3";
+  // True when the pool address is the one the Uniswap factory derives for the
+  // two tokens that moved through it. Forks and imitations emit the same event.
+  verifiedPool: boolean;
   tokenIn?: TokenInfo;
   tokenOut?: TokenInfo;
   amountIn?: bigint;
@@ -58,11 +65,35 @@ export interface DecodedSafeEvent {
   kind: "ApproveHash" | "SignMsg" | "ExecutionSuccess" | "ExecutionFailure";
 }
 
-export interface DecodedTx {
+export interface LogInput {
+  address: `0x${string}`;
+  topics: readonly Hex[];
+  data: Hex;
+}
+
+export interface ReceiptInput {
+  hash: `0x${string}`;
+  from: `0x${string}`;
+  to: `0x${string}` | null;
+  value: bigint;
+  status: "success" | "reverted";
+  blockNumber: bigint;
+  blockTimestamp?: bigint;
+  gasUsed: bigint;
+  effectiveGasPrice: bigint;
+  logs: readonly LogInput[];
+  // The number of logs in the receipt, when logs holds only the first of them.
+  logsTotal?: number;
+  // The number of token contracts in the logs, when tokens holds only some.
+  tokensTotal?: number;
+}
+
+export interface DecodedSummary {
   hash: `0x${string}`;
   kind: TxKind;
   headline: string;
   summary: string;
+  warnings: string[];
   from: `0x${string}`;
   to: `0x${string}` | null;
   value: bigint;
@@ -75,9 +106,12 @@ export interface DecodedTx {
   approvals: DecodedApproval[];
   swaps: DecodedSwap[];
   safeEvents: DecodedSafeEvent[];
+}
+
+export interface DecodedTx extends DecodedSummary {
   raw: {
     transaction: Transaction;
-    receipt: TransactionReceipt;
+    receipt: Omit<TransactionReceipt, "logs">;
     logs: Log[];
   };
 }

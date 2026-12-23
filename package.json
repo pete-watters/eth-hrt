@@ -11,10 +11,13 @@
     "dev": "next dev",
     "build": "panda codegen && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "prepare": "panda codegen",
     "panda": "panda codegen --watch",
     "smoke": "tsx scripts/smoke.ts",
+    "record-fixtures": "tsx scripts/record-fixtures.ts",
     "preview": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare deploy",
     "cf:build": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion",
@@ -29,14 +32,21 @@
     "viem": "^2.21.50"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@leather.io/panda-preset": "^0.16.2",
+    "@next/eslint-plugin-next": "15.5.29",
     "@opennextjs/cloudflare": "^1.0.0",
     "@pandacss/dev": "^1.7.1",
-    "tsx": "^4.19.0",
     "@types/node": "^22.10.1",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.7.2",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.86.0"
   }
 }

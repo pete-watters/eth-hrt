@@ -1,15 +1,23 @@
 import { erc20Abi } from "viem";
 import { ethClient } from "../viem";
+import { toTokenInfo } from "./token-info";
 import type { TokenInfo } from "./types";
 
+const MAX_CACHED_TOKENS = 2000;
+
 const cache = new Map<string, TokenInfo>();
+
+function remember(key: string, info: TokenInfo): void {
+  if (cache.size >= MAX_CACHED_TOKENS) cache.clear();
+  cache.set(key, info);
+}
 
 export async function loadTokenInfo(address: `0x${string}`): Promise<TokenInfo> {
   const key = address.toLowerCase();
   const cached = cache.get(key);
   if (cached) return cached;
 
-  const results = await ethClient.multicall({
+  const [name, symbol, decimals] = await ethClient.multicall({
     allowFailure: true,
     contracts: [
       { address, abi: erc20Abi, functionName: "name" },
@@ -18,20 +26,22 @@ export async function loadTokenInfo(address: `0x${string}`): Promise<TokenInfo> 
     ],
   });
 
-  const info: TokenInfo = {
-    address,
-    name: results[0].status === "success" ? (results[0].result as string) : undefined,
-    symbol: results[1].status === "success" ? (results[1].result as string) : undefined,
-    decimals: results[2].status === "success" ? Number(results[2].result) : undefined,
-  };
-  cache.set(key, info);
+  const info = toTokenInfo(address, {
+    name: name.status === "success" ? name.result : undefined,
+    symbol: symbol.status === "success" ? symbol.result : undefined,
+    decimals: decimals.status === "success" ? decimals.result : undefined,
+  });
+  remember(key, info);
   return info;
 }
 
-export async function loadTokenInfos(addresses: `0x${string}`[]): Promise<Map<string, TokenInfo>> {
-  const unique = Array.from(new Set(addresses.map((a) => a.toLowerCase()))) as `0x${string}`[];
-  const infos = await Promise.all(unique.map((a) => loadTokenInfo(a)));
+export async function loadTokenInfos(
+  addresses: readonly `0x${string}`[],
+): Promise<Map<string, TokenInfo>> {
+  const unique = new Map<string, `0x${string}`>();
+  for (const address of addresses) unique.set(address.toLowerCase(), address);
+  const infos = await Promise.all([...unique.values()].map((a) => loadTokenInfo(a)));
   const map = new Map<string, TokenInfo>();
-  infos.forEach((info, i) => map.set(unique[i], info));
+  for (const info of infos) map.set(info.address.toLowerCase(), info);
   return map;
 }

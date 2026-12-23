@@ -4,40 +4,8 @@ import { useState } from "react";
 import { css } from "@/styled-system/css";
 import { flex, grid, stack } from "@/styled-system/patterns";
 import { Card } from "./ui/card";
-
-export interface SerializedDecodedTx {
-  hash: string;
-  kind: string;
-  headline: string;
-  summary: string;
-  from: string;
-  to: string | null;
-  value: string;
-  status: "success" | "reverted";
-  blockNumber: string;
-  blockTimestamp?: string;
-  gasUsed: string;
-  effectiveGasPrice: string;
-  transfers: {
-    token: { address: string; name?: string; symbol?: string; decimals?: number };
-    from: string;
-    to: string;
-    amount: string;
-    tokenId?: string;
-  }[];
-  approvals: {
-    token: { address: string; name?: string; symbol?: string; decimals?: number };
-    owner: string;
-    spender: string;
-    amount?: string;
-    tokenId?: string;
-    all?: boolean;
-    standard: "ERC20" | "ERC721";
-  }[];
-  swaps: unknown[];
-  safeEvents: unknown[];
-  raw: unknown;
-}
+import { tokenLabel } from "@/lib/decoder/format";
+import type { SerializedDecodedTx, SerializedToken } from "@/lib/serialized-tx";
 
 const MAX_UINT256_STR =
   "115792089237316195423570985008687907853269984665640564039457584007913129639935";
@@ -58,6 +26,13 @@ function fmtAmount(value: string, decimals = 18, maxFrac = 6): string {
   return `${negative ? "-" : ""}${grouped}${frac ? `.${frac}` : ""}`;
 }
 
+// The amount column. Without the token's decimals the number cannot be scaled,
+// so the raw integer is shown and labelled.
+function tokenAmount(amount: string, token: SerializedToken): string {
+  if (token.decimals === undefined) return `${amount} raw units`;
+  return fmtAmount(amount, token.decimals);
+}
+
 export function TxResult({ data }: { data: SerializedDecodedTx }) {
   const [rawOpen, setRawOpen] = useState(false);
   const gasEth = fmtAmount((BigInt(data.gasUsed) * BigInt(data.effectiveGasPrice)).toString(), 18, 6);
@@ -74,6 +49,13 @@ export function TxResult({ data }: { data: SerializedDecodedTx }) {
         </div>
         <h2 className={headlineStyle}>{data.headline}</h2>
         <p className={summaryStyle}>{data.summary}</p>
+        {data.warnings.length > 0 && (
+          <ul className={warningList}>
+            {data.warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        )}
 
         <div className={grid({ columns: { base: 1, md: 2 }, gap: "4", mt: "6" })}>
           <Field label="From" value={data.from} mono />
@@ -92,13 +74,9 @@ export function TxResult({ data }: { data: SerializedDecodedTx }) {
             {data.transfers.map((t, i) => (
               <li key={i} className={transferRow}>
                 <span className={transferAmount}>
-                  {t.tokenId !== undefined
-                    ? `#${t.tokenId}`
-                    : fmtAmount(t.amount, t.token.decimals ?? 18)}
+                  {t.tokenId !== undefined ? `#${t.tokenId}` : tokenAmount(t.amount, t.token)}
                 </span>
-                <span className={transferToken}>
-                  {t.token.symbol ?? shortAddr(t.token.address)}
-                </span>
+                <span className={transferToken}>{tokenLabel(t.token)}</span>
                 <span className={transferArrow}>
                   {shortAddr(t.from)} → {shortAddr(t.to)}
                 </span>
@@ -113,7 +91,7 @@ export function TxResult({ data }: { data: SerializedDecodedTx }) {
           <h3 className={sectionTitle}>Approvals granted</h3>
           <ul className={transfersList}>
             {data.approvals.map((a, i) => {
-              const sym = a.token.symbol ?? shortAddr(a.token.address);
+              const sym = tokenLabel(a.token);
               let detail: string;
               if (a.all !== undefined) {
                 detail = a.all ? "all tokens (operator)" : "operator revoked";
@@ -124,7 +102,7 @@ export function TxResult({ data }: { data: SerializedDecodedTx }) {
               } else if (a.amount === "0") {
                 detail = "revoked";
               } else {
-                detail = fmtAmount(a.amount ?? "0", a.token.decimals ?? 18);
+                detail = tokenAmount(a.amount ?? "0", a.token);
               }
               return (
                 <li key={i} className={transferRow}>
@@ -143,7 +121,7 @@ export function TxResult({ data }: { data: SerializedDecodedTx }) {
       <details
         className={detailsStyle}
         open={rawOpen}
-        onToggle={(e) => setRawOpen((e.target as HTMLDetailsElement).open)}
+        onToggle={(e) => setRawOpen(e.currentTarget.open)}
       >
         <summary className={summaryToggle}>
           {rawOpen ? "Hide" : "Reveal"} raw transaction data
@@ -205,6 +183,15 @@ const summaryStyle = css({
   color: "ink.text-subdued",
   margin: 0,
   mt: "3",
+});
+
+const warningList = css({
+  margin: 0,
+  mt: "4",
+  pl: "5",
+  fontSize: "sm",
+  lineHeight: "1.6",
+  color: "red.text-primary",
 });
 
 const sectionTitle = css({

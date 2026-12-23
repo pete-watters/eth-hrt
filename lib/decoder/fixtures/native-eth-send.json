@@ -1,0 +1,15 @@
+{
+  "label": "Native ETH send",
+  "hash": "0x70d747fc0d6f07bf9b4bfb028a6db4d466e9428310f24ee2df4d8754febe961e",
+  "from": "0x56c0a2211930612073bc646acad94b7f342126ef",
+  "to": "0x974caa59e49682cda0ad2bbe82983419a2ecc400",
+  "value": "493659067918538000",
+  "status": "success",
+  "blockNumber": "15667062",
+  "blockTimestamp": "1664793299",
+  "gasUsed": "21000",
+  "effectiveGasPrice": "9234861022",
+  "logsTotal": 0,
+  "logs": [],
+  "tokens": []
+}

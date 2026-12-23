@@ -1,0 +1,32 @@
+{
+  "label": "ERC20 approve",
+  "hash": "0x769474065b9f9a9a45f8483b09333b2530795ff985b15ae7c84ad24e709014a0",
+  "from": "0x5949c6839b3cf5a46bd30560251c4d900728920c",
+  "to": "0x514910771af9ca656af840dff83e8264ecf986ca",
+  "value": "0",
+  "status": "success",
+  "blockNumber": "15674544",
+  "blockTimestamp": "1664883743",
+  "gasUsed": "26839",
+  "effectiveGasPrice": "7503783908",
+  "logsTotal": 1,
+  "logs": [
+    {
+      "address": "0x514910771af9ca656af840dff83e8264ecf986ca",
+      "topics": [
+        "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+        "0x0000000000000000000000005949c6839b3cf5a46bd30560251c4d900728920c",
+        "0x000000000000000000000000c36442b4a4522e871399cd717abdd847ab11fe88"
+      ],
+      "data": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "tokens": [
+    {
+      "address": "0x514910771af9ca656af840dff83e8264ecf986ca",
+      "name": "ChainLink Token",
+      "symbol": "LINK",
+      "decimals": 18
+    }
+  ]
+}
