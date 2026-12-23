@@ -8,7 +8,7 @@ export function SampleTable({ onPick }: { onPick: (hash: string) => void }) {
     <div className={wrapStyle}>
       <div className={headerRow}>
         <h2 className={titleStyle}>Sample transactions</h2>
-        <p className={subStyle}>Real mainnet txs — click any row to decode it.</p>
+        <p className={subStyle}>Real mainnet txs. Click any row to decode it.</p>
       </div>
       <div className={tableScroll}>
         <table className={tableStyle}>
